@@ -1,0 +1,300 @@
+{
+  "info": {
+    "name": "OCAI Awards 2026 — Nomination & Management API",
+    "_postman_id": "ocai-awards-2026-collection",
+    "description": "Complete Postman v2.1 collection for OCAI Awards 2026 REST APIs (Auth, Awards, Nominations, and Admin Governance).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://idiaone-ocai-backend.vercel.app/api" },
+    { "key": "localBaseUrl", "value": "http://localhost:5001/api" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "awardId", "value": "" },
+    { "key": "nominationId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. System Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }",
+                  "if (json.data && json.data.user) { pm.collectionVariables.set('userId', json.data.user.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Elena Vance\",\n  \"email\": \"elena.vance@example.org\",\n  \"password\": \"User@2026!\",\n  \"mobile\": \"+1 415 555 0199\",\n  \"organization\": \"Horizon Labs\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.mehta@example.org\",\n  \"password\": \"User@2026!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('adminToken', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ocaiawards2026.org\",\n  \"password\": \"Admin@2026!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Award Categories (Public)",
+      "item": [
+        {
+          "name": "List Active Awards",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.length > 0) { pm.collectionVariables.set('awardId', json.data[0]._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/awards?active=true&page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Customer Nominations",
+      "item": [
+        {
+          "name": "Submit Nomination (Adult)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data._id) { pm.collectionVariables.set('nominationId', json.data._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nominateFor\": \"Self\",\n  \"nomineeName\": \"Elena Vance\",\n  \"awardCategory\": \"{{awardId}}\",\n  \"ageGroup\": \"26-40\",\n  \"mobile\": \"+1 415 555 0199\",\n  \"email\": \"elena.vance@example.org\",\n  \"socialMediaUrl\": \"https://linkedin.com/in/elena-vance\",\n  \"biography\": \"Architected clean-energy microgrid telemetry software deployed across 40 rural clinics.\"\n}"
+            },
+            "url": "{{baseUrl}}/nominations"
+          }
+        },
+        {
+          "name": "Submit Nomination (Minor 8-17 with Guardian)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nominateFor\": \"Someone\",\n  \"nomineeName\": \"Rohan Verma\",\n  \"awardCategory\": \"{{awardId}}\",\n  \"ageGroup\": \"8-17\",\n  \"mobile\": \"+91 98201 44123\",\n  \"email\": \"rohan.verma@example.org\",\n  \"socialMediaUrl\": \"https://github.com/rohan-verma-youth\",\n  \"biography\": \"Designed a Braille-to-Speech micro-device for primary school classrooms at age 15.\",\n  \"guardianInfo\": {\n    \"name\": \"Meera Verma\",\n    \"relationship\": \"Mother\",\n    \"mobile\": \"+91 98201 44100\",\n    \"email\": \"meera.verma@example.org\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/nominations"
+          }
+        },
+        {
+          "name": "Get My Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/nominations/me"
+          }
+        },
+        {
+          "name": "Verify Nomination Publicly (No PII)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nominations/verify/OCAI-2026-000001"
+          }
+        },
+        {
+          "name": "Get Live Anonymized Nomination Pulse",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nominations/pulse"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Admin Portal",
+      "item": [
+        {
+          "name": "Get Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "List All Nominations (Paginated & Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/nominations?status=Pending&page=1&limit=10"
+          }
+        },
+        {
+          "name": "Export Filtered Nominations CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/nominations/export?status=Accepted"
+          }
+        },
+        {
+          "name": "Update Nomination Status, Score & Remarks",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"adminRemarks\": \"Approved for OCAI 2026 Grand Gala Finalist Slate.\",\n  \"juryScore\": {\n    \"innovation\": 9,\n    \"impact\": 10,\n    \"clarity\": 9\n  }\n}"
+            },
+            "url": "{{baseUrl}}/admin/nominations/{{nominationId}}/status"
+          }
+        },
+        {
+          "name": "Create Award Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Global Humanitarian Design Honor\",\n  \"badgeLabel\": \"Humanitarian\",\n  \"description\": \"Honoring open-source hardware and architectural solutions improving disaster resilience.\",\n  \"eligibilityCriteria\": \"Verifiable deployment serving at least 1,000 community members.\",\n  \"accentColor\": \"#D4AF37\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/awards"
+          }
+        },
+        {
+          "name": "Update Award Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"eligibilityCriteria\": \"Updated 2026 eligibility: verifiable deployment between 2024 and 2026.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/awards/{{awardId}}"
+          }
+        },
+        {
+          "name": "List Registered Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get User Profile & Associated Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OCAI Awards 2026 — Technical &amp; API Documentation</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
+      line-height: 1.55;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      background: #ffffff;
+    }
+    .cover {
+      border-bottom: 3px solid #b5891b;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 28px; margin: 10px 0 4px; color: #0b0f1a; }
+    h2 {
+      font-size: 19px;
+      margin-top: 30px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+      color: #111827;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 15px; margin-top: 18px; color: #1f2937; page-break-after: avoid; }
+    p, li { font-size: 13.5px; color: #374151; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f3f4f6;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 12.5px;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #f9fafb; font-weight: 700; color: #111827; }
+    .print-btn {
+      background: #0b0f1a;
+      color: #f3e5ab;
+      border: 1px solid #d4af37;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div>
+      <span class="badge">OCAI Awards 2026 &bull; Technical Dossier</span>
+      <h1>OCAI Awards 2026 — Nomination &amp; Management System</h1>
+      <p style="margin:0;color:#6b7280;">Unified MERN + 3D TypeScript Stack &bull; Architecture, Schema &amp; REST API Reference</p>
+    </div>
+    <button class="print-btn no-print" onclick="window.print()">Export / Save as PDF</button>
+  </div>
+
+  <h2>1. Project Overview &amp; Repository Structure</h2>
+  <p>
+    Built with strict separation across <code>/frontend</code> (React 18, TypeScript, Vite, Tailwind CSS, Three.js / React Three Fiber, GSAP ScrollTrigger, Lenis),
+    <code>/backend</code> (Node.js, Express, TypeScript, MongoDB, Mongoose, JWT, Bcryptjs, Zod, Jest/Supertest), and <code>/docs</code>.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Directory</th><th>Technology Stack</th><th>Primary Responsibility</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/frontend</code></td><td>React 18, TS, Vite, Tailwind, R3F, GSAP, Lenis</td><td>Scroll-choreographed 3D Trophy Stage, Customer Portal, Admin Command Center</td></tr>
+      <tr><td><code>/backend</code></td><td>Node.js, Express, TS, Mongoose, Zod, Jest</td><td>Vercel serverless entry (<code>api/index.ts</code>), <code>modules/</code> REST APIs, RBAC, Business Rules, Seed, Tests</td></tr>
+      <tr><td><code>/docs</code></td><td>Markdown, Mermaid, Postman JSON, Print HTML</td><td>Architecture, ERD, API Reference, Postman Collection, PDF Export</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Enforced Business Rules (Server-Side)</h2>
+  <ul>
+    <li><strong>Maximum 2 Distinct Categories per User:</strong> Any attempt by a user to nominate in a 3rd distinct award category returns <code>400 MAX_CATEGORIES_EXCEEDED</code>.</li>
+    <li><strong>Duplicate Prevention:</strong> Enforced via service queries and MongoDB compound unique indexes on <code>(submittedBy, awardCategory)</code>, <code>(awardCategory, email)</code>, and <code>(awardCategory, nomineeNameNormalized)</code>.</li>
+    <li><strong>Minor Guardian Validation (8–17):</strong> Selecting <code>ageGroup: "8-17"</code> strictly requires <code>guardianInfo</code> (<code>name</code>, <code>relationship</code>, <code>mobile</code>, <code>email</code>) in both frontend UI and backend Zod + Mongoose validation.</li>
+    <li><strong>Collision-Free Nomination ID:</strong> Atomic MongoDB <code>Counter</code> generates sequential identifiers formatted as <code>OCAI-2026-000001</code>.</li>
+  </ul>
+
+  <h2>3. Database Collections &amp; Indexes</h2>
+  <table>
+    <thead>
+      <tr><th>Collection</th><th>Key Fields</th><th>Unique / Performance Indexes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>name, email, password (hashed), mobile, organization, role (user/admin)</td><td><code>email</code> (unique), <code>role</code></td></tr>
+      <tr><td><code>awardcategories</code></td><td>title, slug, badgeLabel, description, eligibilityCriteria, accentColor, isActive</td><td><code>title</code> (unique), <code>slug</code> (unique), text index</td></tr>
+      <tr><td><code>nominations</code></td><td>nominationId, submittedBy, nominateFor, nomineeName, awardCategory, ageGroup, guardianInfo, status, adminRemarks</td><td><code>nominationId</code> (unique), <code>(submittedBy, awardCategory)</code>, <code>(awardCategory, email)</code>, <code>(awardCategory, nomineeNameNormalized)</code></td></tr>
+      <tr><td><code>counters</code></td><td>key, seq</td><td><code>key</code> (unique)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. REST API Endpoint Summary</h2>
+  <table>
+    <thead>
+      <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>POST</code></td><td><code>/api/auth/register</code></td><td>Public</td><td>Register user account and issue JWT</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/auth/login</code></td><td>Public</td><td>Authenticate user or admin and issue JWT</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/auth/me</code></td><td>Protected</td><td>Fetch authenticated user profile</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/awards</code></td><td>Public</td><td>Fetch award categories (search, badge, active filter, pagination)</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/nominations</code></td><td>Protected</td><td>Submit nomination with all business rules enforced</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/nominations/me</code></td><td>Protected</td><td>Fetch logged-in user's nominations and remaining slots</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/nominations/verify/:nominationId</code></td><td>Public</td><td>Verify Nomination ID without exposing private PII</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/nominations/pulse</code></td><td>Public</td><td>Anonymized 10-item live ceremony pulse ticker</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/dashboard</code></td><td>Admin</td><td>Fetch KPIs, category &amp; age-group breakdown</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/nominations</code></td><td>Admin</td><td>Server-side paginated, searchable, filterable nominations</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/nominations/export</code></td><td>Admin</td><td>Stream filtered CSV export of nominations</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/admin/nominations/:id/status</code></td><td>Admin</td><td>Update status, juryScore, auditTrail &amp; adminRemarks</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/admin/awards</code></td><td>Admin</td><td>Create new award category</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/admin/awards/:id</code></td><td>Admin</td><td>Edit award details, criteria, or active toggle</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/users</code></td><td>Admin</td><td>List registered users with nomination stats</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/users/:id</code></td><td>Admin</td><td>Inspect user profile and associated nominations</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Seeded Sample Credentials (Fictional Data)</h2>
+  <pre>Admin: admin@ocaiawards2026.org / Admin@2026!
+User : aarav.mehta@example.org   / User@2026!</pre>
+  <h2>6. Live Deployments &amp; Repositories</h2>
+  <pre>Frontend Live   : https://ideione-ocai-frontend.vercel.app
+Backend API Live: https://idiaone-ocai-backend.vercel.app/api/health
+Frontend Repo   : https://github.com/Dejhovathiyan-S/Ideione-ocai-frontend.git
+Backend Repo    : https://github.com/Dejhovathiyan-S/idiaone-ocai-backend.git</pre>
+</body>
+</html>
