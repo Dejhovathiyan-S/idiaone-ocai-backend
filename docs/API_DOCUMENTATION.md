@@ -62,7 +62,7 @@ Registers a new nominee (`role: "user"`), hashes the password with `bcryptjs`, a
 ```
 
 ### `POST /api/auth/login`
-Authenticates an existing user, admin, or jury member.
+Authenticates an existing user or admin.
 
 **Request Body:**
 ```json
