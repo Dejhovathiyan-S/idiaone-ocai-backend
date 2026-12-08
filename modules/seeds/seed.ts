@@ -14,9 +14,9 @@ export async function runSeed(): Promise<void> {
     Counter.deleteMany({}),
   ]);
 
-  console.log('[Seed] Creating Admin and Sample User accounts...');
+  console.log('[Seed] Creating Admin and single User account...');
   const admin = await User.create({
-    name: 'Victoria Sterling',
+    name: 'Admin',
     email: 'admin@ocaiawards2026.org',
     password: 'Admin@2026!',
     mobile: '+1 415 555 0101',
@@ -24,56 +24,14 @@ export async function runSeed(): Promise<void> {
     role: 'admin',
   });
 
-  const sampleUsers = await User.create([
-    {
-      name: 'Aarav Mehta',
-      email: 'aarav.mehta@example.org',
-      password: 'User@2026!',
-      mobile: '+91 98201 55102',
-      organization: 'Veda Robotics Lab',
-      role: 'user',
-    },
-    {
-      name: 'Elena Rostova',
-      email: 'elena.rostova@example.org',
-      password: 'User@2026!',
-      mobile: '+41 44 580 2219',
-      organization: 'Helios Climate Initiative',
-      role: 'user',
-    },
-    {
-      name: 'Marcus Chen',
-      email: 'marcus.chen@example.org',
-      password: 'User@2026!',
-      mobile: '+65 9123 4480',
-      organization: 'Luminary Interactive',
-      role: 'user',
-    },
-    {
-      name: 'Priya Nair',
-      email: 'priya.nair@example.org',
-      password: 'User@2026!',
-      mobile: '+91 98450 77310',
-      organization: 'Horizon Youth Foundation',
-      role: 'user',
-    },
-    {
-      name: 'Lucas Moreau',
-      email: 'lucas.moreau@example.org',
-      password: 'User@2026!',
-      mobile: '+33 6 12 45 89 00',
-      organization: 'Atelier Lumiere',
-      role: 'user',
-    },
-    {
-      name: 'Zara Al-Mansoor',
-      email: 'zara.almansoor@example.org',
-      password: 'User@2026!',
-      mobile: '+971 50 442 8811',
-      organization: 'Crescent Ventures',
-      role: 'user',
-    },
-  ]);
+  const sampleUser = await User.create({
+    name: 'User',
+    email: 'user@ocaiawards2026.org',
+    password: 'User@2026!',
+    mobile: '+91 98201 55102',
+    organization: 'OCAI Nominee Portal',
+    role: 'user',
+  });
 
   console.log('[Seed] Creating OCAI 2026 Award Categories...');
   const categories = await AwardCategory.create([
@@ -163,218 +121,26 @@ export async function runSeed(): Promise<void> {
     },
   ]);
 
-  const [visionary, prodigy, frontierTech, creativeArts, sustainability, ventures] =
-    categories;
+  const [visionary] = categories;
 
-  console.log('[Seed] Creating 12 Fictional Sample Nominations...');
+  console.log('[Seed] Creating single Sample Nomination...');
   const nominationsData = [
     {
       nominationId: 'OCAI-2026-000001',
-      submittedBy: sampleUsers[0]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Aarav Mehta',
-      awardCategory: frontierTech._id,
+      submittedBy: sampleUser._id,
+      nominateFor: 'Someone' as const,
+      nomineeName: 'Nominee',
+      awardCategory: visionary._id,
       ageGroup: '26-40' as const,
       mobile: '+91 98201 55102',
-      email: 'aarav.mehta@example.org',
-      socialMediaUrl: 'https://linkedin.com/in/aarav-mehta-demo',
+      email: 'nominee@ocaiawards2026.org',
+      socialMediaUrl: 'https://linkedin.com/in/ocai-nominee',
       biography:
-        'Lead robotics architect behind open-source agricultural autonomy stacks deployed across 140 cooperative farms, reducing water waste by 38%.',
+        'Verified OCAI 2026 nominee recognized for cross-border leadership, measurable community impact, and high-integrity innovation initiatives.',
       status: 'Accepted' as const,
-      adminRemarks: 'Verified open-source telemetry and strong jury endorsement.',
+      adminRemarks: 'Verified dossier and shortlisted by the OCAI 2026 evaluation panel.',
       reviewedBy: admin._id,
       reviewedAt: new Date('2026-10-15T10:30:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000002',
-      submittedBy: sampleUsers[0]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Ananya Rao',
-      awardCategory: prodigy._id,
-      ageGroup: '8-17' as const,
-      mobile: '+91 98201 99412',
-      email: 'ananya.rao.youth@example.org',
-      socialMediaUrl: 'https://github.com/ananya-rao-demo',
-      biography:
-        'At age 14, Ananya built a low-cost solar water quality sensor kit adopted by 18 rural schools for daily STEM citizen-science labs.',
-      guardianInfo: {
-        name: 'Kavita Rao',
-        relationship: 'Mother',
-        mobile: '+91 98201 99410',
-        email: 'kavita.rao.guardian@example.org',
-      },
-      status: 'Accepted' as const,
-      adminRemarks: 'Outstanding minor innovation dossier; guardian verification complete.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-18T14:20:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000003',
-      submittedBy: sampleUsers[1]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Elena Rostova',
-      awardCategory: sustainability._id,
-      ageGroup: '26-40' as const,
-      mobile: '+41 44 580 2219',
-      email: 'elena.rostova@example.org',
-      socialMediaUrl: 'https://linkedin.com/in/elena-rostova-demo',
-      biography:
-        'Founder of Helios Climate Initiative, pioneering modular thermal-storage microgrids for alpine municipalities transitioning off diesel.',
-      status: 'Pending' as const,
-      adminRemarks: '',
-    },
-    {
-      nominationId: 'OCAI-2026-000004',
-      submittedBy: sampleUsers[1]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Mateo Silva',
-      awardCategory: visionary._id,
-      ageGroup: '41+' as const,
-      mobile: '+55 11 98765 4321',
-      email: 'mateo.silva@example.org',
-      socialMediaUrl: 'https://x.com/mateosilva_demo',
-      biography:
-        'Directed the Atlantic Corridor Coalition connecting 22 coastal cities under unified ocean-plastic recovery infrastructure.',
-      status: 'Accepted' as const,
-      adminRemarks: 'Shortlisted for final Gala presentation.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-20T09:00:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000005',
-      submittedBy: sampleUsers[2]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Marcus Chen',
-      awardCategory: creativeArts._id,
-      ageGroup: '26-40' as const,
-      mobile: '+65 9123 4480',
-      email: 'marcus.chen@example.org',
-      socialMediaUrl: 'https://vimeo.com/marcuschen-demo',
-      biography:
-        'Creative director behind "Glass Horizon", an interactive spatial-audio documentary exhibited across Singapore, Tokyo, and Zurich.',
-      status: 'Pending' as const,
-      adminRemarks: '',
-    },
-    {
-      nominationId: 'OCAI-2026-000006',
-      submittedBy: sampleUsers[2]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Nadia Okafor',
-      awardCategory: ventures._id,
-      ageGroup: '18-25' as const,
-      mobile: '+234 803 555 0199',
-      email: 'nadia.okafor@example.org',
-      socialMediaUrl: 'https://linkedin.com/in/nadia-okafor-demo',
-      biography:
-        'Co-founder of cold-chain logistics platform FreshVault serving over 3,200 smallholder produce cooperatives with zero-emission pods.',
-      status: 'Accepted' as const,
-      adminRemarks: 'Compelling unit economics and verifiable social impact.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-22T11:45:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000007',
-      submittedBy: sampleUsers[3]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Liam Gallagher-Kerr',
-      awardCategory: prodigy._id,
-      ageGroup: '8-17' as const,
-      mobile: '+353 87 555 0144',
-      email: 'liam.kerr.youth@example.org',
-      socialMediaUrl: 'https://instagram.com/liamkerr.art.demo',
-      biography:
-        '16-year-old acoustic composer and AI-braille music software creator empowering visually impaired youth orchestras across Dublin.',
-      guardianInfo: {
-        name: 'Seamus Kerr',
-        relationship: 'Father',
-        mobile: '+353 87 555 0100',
-        email: 'seamus.kerr.guardian@example.org',
-      },
-      status: 'Pending' as const,
-      adminRemarks: 'Awaiting jury panel scoring.',
-    },
-    {
-      nominationId: 'OCAI-2026-000008',
-      submittedBy: sampleUsers[3]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Priya Nair',
-      awardCategory: sustainability._id,
-      ageGroup: '41+' as const,
-      mobile: '+91 98450 77310',
-      email: 'priya.nair@example.org',
-      socialMediaUrl: 'https://linkedin.com/in/priya-nair-demo',
-      biography:
-        'Spearheaded urban wetland restoration projects across three metropolitan basins, restoring native biodiversity and flood buffers.',
-      status: 'Rejected' as const,
-      adminRemarks:
-        'Supporting audit documents were from 2021; please resubmit with 2024-2026 impact metrics.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-24T16:10:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000009',
-      submittedBy: sampleUsers[4]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Lucas Moreau',
-      awardCategory: creativeArts._id,
-      ageGroup: '18-25' as const,
-      mobile: '+33 6 12 45 89 00',
-      email: 'lucas.moreau@example.org',
-      socialMediaUrl: 'https://behance.net/lucasmoreau-demo',
-      biography:
-        'Procedural projection-mapping artist transforming historic civic facades into real-time climate data canvases.',
-      status: 'Accepted' as const,
-      adminRemarks: 'Unanimous creative jury selection.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-25T13:05:00Z'),
-    },
-    {
-      nominationId: 'OCAI-2026-000010',
-      submittedBy: sampleUsers[4]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Chloe Takahashi',
-      awardCategory: frontierTech._id,
-      ageGroup: '26-40' as const,
-      mobile: '+81 90 5555 0182',
-      email: 'chloe.takahashi@example.org',
-      socialMediaUrl: 'https://github.com/chloe-takahashi-demo',
-      biography:
-        'Principal researcher developing deterministic safety verification layers for medical robotics and autonomous surgical assistants.',
-      status: 'Pending' as const,
-      adminRemarks: '',
-    },
-    {
-      nominationId: 'OCAI-2026-000011',
-      submittedBy: sampleUsers[5]._id,
-      nominateFor: 'Self' as const,
-      nomineeName: 'Zara Al-Mansoor',
-      awardCategory: ventures._id,
-      ageGroup: '26-40' as const,
-      mobile: '+971 50 442 8811',
-      email: 'zara.almansoor@example.org',
-      socialMediaUrl: 'https://linkedin.com/in/zara-almansoor-demo',
-      biography:
-        'Built Crescent Ventures micro-manufacturing network enabling female artisans in MENA to export sustainable textiles globally.',
-      status: 'Pending' as const,
-      adminRemarks: '',
-    },
-    {
-      nominationId: 'OCAI-2026-000012',
-      submittedBy: sampleUsers[5]._id,
-      nominateFor: 'Someone' as const,
-      nomineeName: 'Devon Brooks',
-      awardCategory: visionary._id,
-      ageGroup: '18-25' as const,
-      mobile: '+1 312 555 0174',
-      email: 'devon.brooks@example.org',
-      socialMediaUrl: 'https://x.com/devonbrooks_demo',
-      biography:
-        'Launched an international civic-tech fellowship linking 60 municipal governments with open accessibility engineering teams.',
-      status: 'Rejected' as const,
-      adminRemarks:
-        'Does not yet meet the 5-year cross-border leadership threshold for Global Visionary; recommended for Emerging Young Prodigy.',
-      reviewedBy: admin._id,
-      reviewedAt: new Date('2026-10-27T17:40:00Z'),
     },
   ];
 
@@ -389,7 +155,7 @@ export async function runSeed(): Promise<void> {
       {
         status: 'Pending',
         changedBy: item.submittedBy,
-        remarks: 'Nomination submitted and queued for jury review.',
+        remarks: 'Nomination submitted and queued for panel review.',
         timestamp: submittedAt,
       },
     ];
@@ -399,27 +165,19 @@ export async function runSeed(): Promise<void> {
       | undefined;
 
     if (item.status === 'Accepted') {
-      const innovation = 8 + (idx % 3);
+      const innovation = 9;
       const impact = 9;
-      const clarity = 8 + ((idx + 1) % 2);
+      const clarity = 9;
       juryScore = {
         innovation,
         impact,
         clarity,
-        composite: Number(((innovation + impact + clarity) / 3).toFixed(2)),
+        composite: 9,
       };
       trail.push({
         status: 'Accepted' as const,
         changedBy: admin._id,
-        remarks: item.adminRemarks || 'Shortlisted by OCAI Grand Jury.',
-        timestamp: item.reviewedAt || new Date(),
-      });
-    } else if (item.status === 'Rejected') {
-      juryScore = { innovation: 5, impact: 5, clarity: 6, composite: 5.33 };
-      trail.push({
-        status: 'Rejected' as const,
-        changedBy: admin._id,
-        remarks: item.adminRemarks || 'Did not meet Cycle 2026 threshold.',
+        remarks: item.adminRemarks || 'Shortlisted by OCAI Evaluation Panel.',
         timestamp: item.reviewedAt || new Date(),
       });
     }
@@ -441,8 +199,7 @@ export async function runSeed(): Promise<void> {
   console.log('[Seed] Successfully seeded OCAI Awards 2026 database!');
   console.log('[Seed] Credentials:');
   console.log('  Admin -> admin@ocaiawards2026.org / Admin@2026!');
-  console.log('  Jury  -> jury@ocaiawards2026.org  / Jury@2026!');
-  console.log('  User  -> aarav.mehta@example.org   / User@2026!');
+  console.log('  User  -> user@ocaiawards2026.org  / User@2026!');
 }
 
 if (require.main === module) {

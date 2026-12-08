@@ -138,4 +138,4 @@ npm test
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin@ocaiawards2026.org` | `Admin@2026!` |
-| **Nominee (User)** | `aarav.mehta@example.org` | `User@2026!` |
+| **User (Nominee)** | `user@ocaiawards2026.org` | `User@2026!` |

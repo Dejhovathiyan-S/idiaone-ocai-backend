@@ -74,7 +74,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"aarav.mehta@example.org\",\n  \"password\": \"User@2026!\"\n}"
+              "raw": "{\n  \"email\": \"user@ocaiawards2026.org\",\n  \"password\": \"User@2026!\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
           }
