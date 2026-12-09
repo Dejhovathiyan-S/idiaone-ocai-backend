@@ -9,10 +9,17 @@ export const connectDatabase = async (uri: string = env.mongodbUri): Promise<typ
   }
   if (!connectionPromise) {
     mongoose.set('strictQuery', true);
-    connectionPromise = mongoose.connect(uri).catch((err) => {
-      connectionPromise = null;
-      throw err;
-    });
+    connectionPromise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 30000,
+        maxPoolSize: 5,
+      })
+      .catch((err) => {
+        connectionPromise = null;
+        throw err;
+      });
   }
   return connectionPromise;
 };
