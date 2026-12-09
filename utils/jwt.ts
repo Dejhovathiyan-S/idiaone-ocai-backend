@@ -8,7 +8,7 @@ export interface JwtPayload {
   email: string;
   role: UserRole;
   name: string;
-  purpose?: 'auth' | '2fa_pending';
+  purpose?: 'auth' | '2fa_pending' | 'password_reset';
 }
 
 export const signToken = (payload: Omit<JwtPayload, 'purpose'>): string => {
@@ -26,8 +26,8 @@ export const verifyToken = (token: string): JwtPayload => {
     issuer: 'ocai-awards-2026',
   }) as JwtPayload;
 
-  if (decoded.purpose === '2fa_pending') {
-    throw new Error('2FA verification is required before using this token');
+  if (decoded.purpose !== 'auth') {
+    throw new Error('Invalid session token purpose');
   }
   return decoded;
 };
@@ -48,6 +48,26 @@ export const verifyTemp2faToken = (token: string): { userId: string; email: stri
 
   if (decoded.purpose !== '2fa_pending') {
     throw new Error('Invalid 2FA session token');
+  }
+  return { userId: decoded.userId, email: decoded.email };
+};
+
+export const signPasswordResetToken = (userId: string, email: string): string => {
+  return jwt.sign(
+    { userId, email, role: 'user', name: '', purpose: 'password_reset' },
+    env.jwtSecret,
+    { algorithm: 'HS256', expiresIn: '15m', issuer: 'ocai-awards-2026' }
+  );
+};
+
+export const verifyPasswordResetToken = (token: string): { userId: string; email: string } => {
+  const decoded = jwt.verify(token, env.jwtSecret, {
+    algorithms: ['HS256'],
+    issuer: 'ocai-awards-2026',
+  }) as JwtPayload;
+
+  if (decoded.purpose !== 'password_reset') {
+    throw new Error('Invalid password reset token');
   }
   return { userId: decoded.userId, email: decoded.email };
 };

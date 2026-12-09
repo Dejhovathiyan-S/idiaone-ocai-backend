@@ -54,3 +54,31 @@ export const disable2fa = asyncHandler(async (req: Request, res: Response) => {
   const user = await authService.disableTwoFactor(req.user!.userId, req.body.password);
   return sendSuccess(res, 200, 'Two-factor authentication disabled.', { user });
 });
+
+export const regenerateBackupCodes = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.regenerateBackupCodes(req.user!.userId, req.body.password);
+  return sendSuccess(res, 200, 'New one-time backup recovery codes generated.', result);
+});
+
+export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.requestPasswordReset(req.body.email, req.body.mobile);
+  return sendSuccess(res, 200, 'Identity verified. Reset token issued for 15 minutes.', result);
+});
+
+export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.resetPasswordWithToken(
+    req.body.resetToken,
+    req.body.newPassword,
+    req.body.disable2fa
+  );
+  return sendSuccess(res, 200, 'Password has been reset successfully.', result);
+});
+
+export const recover2fa = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.recoverTwoFactorLogin(
+    req.body.tempToken,
+    req.body.password,
+    req.body.mobile
+  );
+  return sendSuccess(res, 200, '2FA disabled and session authenticated.', result);
+});

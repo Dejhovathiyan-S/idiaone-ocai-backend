@@ -246,6 +246,88 @@ describe('OCAI Awards 2026 — Comprehensive API, Security & Business Logic Suit
         .expect(200);
       expect(disableRes.body.data.user.twoFactorEnabled).toBe(false);
     });
+
+    it('supports backup code regeneration, 2FA recovery, and forgot/reset password flow', async () => {
+      // Enable 2FA cleanly again
+      const setupRes = await request(app)
+        .post('/api/auth/2fa/setup')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(200);
+      const counter = Math.floor(Date.now() / 1000 / 30);
+      await request(app)
+        .post('/api/auth/2fa/enable')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ code: generateTotpAtCounter(setupRes.body.data.secret, counter) })
+        .expect(200);
+
+      // Regenerate backup codes
+      const regenRes = await request(app)
+        .post('/api/auth/2fa/backup-codes')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ password: 'Password123!' })
+        .expect(200);
+      expect(regenRes.body.data.backupCodes).toHaveLength(6);
+
+      // Login challenge -> verify with normalized backup code (no hyphens, lowercase)
+      const ch1 = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'alice@test.org', password: 'Password123!' })
+        .expect(200);
+      const compactCode = regenRes.body.data.backupCodes[0].replace(/-/g, '').toLowerCase();
+      await request(app)
+        .post('/api/auth/2fa/verify-login')
+        .send({ tempToken: ch1.body.data.tempToken, code: compactCode })
+        .expect(200);
+
+      // Login challenge -> recover 2FA with password + registered mobile
+      const ch2 = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'alice@test.org', password: 'Password123!' })
+        .expect(200);
+      const recoverRes = await request(app)
+        .post('/api/auth/2fa/recover')
+        .send({
+          tempToken: ch2.body.data.tempToken,
+          password: 'Password123!',
+          mobile: '15550000002',
+        })
+        .expect(200);
+      expect(recoverRes.body.data.user.twoFactorEnabled).toBe(false);
+
+      // Forgot password rejects mismatched mobile
+      await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'alice@test.org', mobile: '+1 999 000 0000' })
+        .expect(401);
+
+      // Forgot password succeeds with registered mobile & resets password
+      const forgotRes = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'alice@test.org', mobile: '+1 555 000 0002' })
+        .expect(200);
+      expect(forgotRes.body.data.resetToken).toBeTruthy();
+
+      await request(app)
+        .post('/api/auth/reset-password')
+        .send({
+          resetToken: forgotRes.body.data.resetToken,
+          newPassword: 'NewPassword@2026!',
+        })
+        .expect(200);
+
+      // Verify login with new password works
+      await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'alice@test.org', password: 'NewPassword@2026!' })
+        .expect(200);
+
+      // Restore Password123! cleanly
+      await request(app)
+        .patch('/api/auth/password')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ currentPassword: 'NewPassword@2026!', newPassword: 'Password123!' })
+        .expect(200);
+    });
   });
 
   describe('2. Role-Based Access Control (User vs Admin)', () => {

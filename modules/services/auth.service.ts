@@ -1,6 +1,12 @@
 import { IUser, User } from '../../model/User.model';
 import { AppError } from '../../utils/AppError';
-import { signTemp2faToken, signToken, verifyTemp2faToken } from '../../utils/jwt';
+import {
+  signPasswordResetToken,
+  signTemp2faToken,
+  signToken,
+  verifyPasswordResetToken,
+  verifyTemp2faToken,
+} from '../../utils/jwt';
 import {
   buildOtpAuthUri,
   generateBackupCodes,
@@ -55,6 +61,32 @@ const formatUserPayload = (user: IUser): UserProfileDto => ({
   createdAt: user.createdAt,
 });
 
+const buildAuthSession = (user: IUser): AuthResult => {
+  const token = signToken({
+    userId: user._id.toString(),
+    email: user.email,
+    role: user.role,
+    name: user.name,
+  });
+  return {
+    token,
+    user: formatUserPayload(user),
+  };
+};
+
+const clearTwoFactorState = (user: IUser): void => {
+  user.twoFactorEnabled = false;
+  user.twoFactorSecret = undefined;
+  user.twoFactorTempSecret = undefined;
+  user.twoFactorBackupCodes = [];
+};
+
+const matchesMobileDigits = (stored: string, provided: string): boolean => {
+  const a = stored.replace(/\D/g, '');
+  const b = provided.replace(/\D/g, '');
+  return a.length >= 7 && a === b;
+};
+
 export const registerUser = async (input: RegisterInput): Promise<AuthResult> => {
   const existing = await User.findOne({ email: input.email.toLowerCase().trim() });
   if (existing) {
@@ -74,17 +106,7 @@ export const registerUser = async (input: RegisterInput): Promise<AuthResult> =>
     role: 'user',
   });
 
-  const token = signToken({
-    userId: user._id.toString(),
-    email: user.email,
-    role: user.role,
-    name: user.name,
-  });
-
-  return {
-    token,
-    user: formatUserPayload(user),
-  };
+  return buildAuthSession(user);
 };
 
 export const loginUser = async (
@@ -111,17 +133,7 @@ export const loginUser = async (
     };
   }
 
-  const token = signToken({
-    userId: user._id.toString(),
-    email: user.email,
-    role: user.role,
-    name: user.name,
-  });
-
-  return {
-    token,
-    user: formatUserPayload(user),
-  };
+  return buildAuthSession(user);
 };
 
 export const verifyTwoFactorLogin = async (
@@ -159,17 +171,7 @@ export const verifyTwoFactorLogin = async (
     throw new AppError('Invalid 2FA authenticator or backup code.', 401, 'INVALID_2FA_CODE');
   }
 
-  const token = signToken({
-    userId: user._id.toString(),
-    email: user.email,
-    role: user.role,
-    name: user.name,
-  });
-
-  return {
-    token,
-    user: formatUserPayload(user),
-  };
+  return buildAuthSession(user);
 };
 
 export const getUserProfile = async (userId: string): Promise<UserProfileDto> => {
@@ -275,11 +277,120 @@ export const disableTwoFactor = async (userId: string, password: string) => {
     throw new AppError('Password confirmation failed.', 401, 'INVALID_PASSWORD');
   }
 
-  user.twoFactorEnabled = false;
-  user.twoFactorSecret = undefined;
-  user.twoFactorTempSecret = undefined;
-  user.twoFactorBackupCodes = [];
+  clearTwoFactorState(user);
   await user.save();
 
   return formatUserPayload(user);
+};
+
+export const regenerateBackupCodes = async (userId: string, password: string) => {
+  const user = await User.findById(userId).select('+password +twoFactorBackupCodes');
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+  if (!user.twoFactorEnabled) {
+    throw new AppError(
+      'Enable Two-Factor Authentication first before generating backup codes.',
+      400,
+      'TWO_FA_INACTIVE'
+    );
+  }
+
+  const matches = await user.comparePassword(password);
+  if (!matches) {
+    throw new AppError('Password confirmation failed.', 401, 'INVALID_PASSWORD');
+  }
+
+  const backupCodes = generateBackupCodes(6);
+  user.twoFactorBackupCodes = backupCodes.map(hashBackupCode);
+  await user.save();
+
+  return { backupCodes };
+};
+
+export const requestPasswordReset = async (email: string, mobile: string) => {
+  const user = await User.findOne({ email: email.toLowerCase().trim() });
+  if (!user || !matchesMobileDigits(user.mobile, mobile)) {
+    throw new AppError(
+      'No account matched that email address and registered mobile number.',
+      401,
+      'RESET_VERIFICATION_FAILED'
+    );
+  }
+
+  const resetToken = signPasswordResetToken(user._id.toString(), user.email);
+  return {
+    resetToken,
+    email: user.email,
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
+    expiresInMinutes: 15,
+  };
+};
+
+export const resetPasswordWithToken = async (
+  resetToken: string,
+  newPassword: string,
+  disable2fa = false
+): Promise<{ twoFactorDisabled: boolean }> => {
+  let decoded: { userId: string; email: string };
+  try {
+    decoded = verifyPasswordResetToken(resetToken);
+  } catch {
+    throw new AppError(
+      'Password reset session expired or is invalid. Please verify your details again.',
+      401,
+      'INVALID_RESET_TOKEN'
+    );
+  }
+
+  const user = await User.findById(decoded.userId).select(
+    '+password +twoFactorSecret +twoFactorTempSecret +twoFactorBackupCodes'
+  );
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+
+  user.password = newPassword;
+  let twoFactorDisabled = false;
+  if (disable2fa && user.twoFactorEnabled) {
+    clearTwoFactorState(user);
+    twoFactorDisabled = true;
+  }
+  await user.save();
+
+  return { twoFactorDisabled };
+};
+
+export const recoverTwoFactorLogin = async (
+  tempToken: string,
+  password: string,
+  mobile: string
+): Promise<AuthResult> => {
+  let decoded: { userId: string; email: string };
+  try {
+    decoded = verifyTemp2faToken(tempToken);
+  } catch {
+    throw new AppError('2FA session expired. Please sign in again.', 401, 'INVALID_2FA_TOKEN');
+  }
+
+  const user = await User.findById(decoded.userId).select(
+    '+password +twoFactorSecret +twoFactorTempSecret +twoFactorBackupCodes'
+  );
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+
+  const passwordValid = await user.comparePassword(password);
+  if (!passwordValid || !matchesMobileDigits(user.mobile, mobile)) {
+    throw new AppError(
+      'Password or registered mobile number did not match.',
+      401,
+      'TWO_FA_RECOVERY_FAILED'
+    );
+  }
+
+  clearTwoFactorState(user);
+  await user.save();
+
+  return buildAuthSession(user);
 };

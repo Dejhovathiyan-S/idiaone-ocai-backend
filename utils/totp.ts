@@ -62,7 +62,7 @@ export const generateTotpAtCounter = (secret: string, counter: number): string =
 export const verifyTotpCode = (
   secret: string,
   token: string,
-  windowSteps = 1,
+  windowSteps = 2,
   timestampMs = Date.now()
 ): boolean => {
   const cleanedToken = token.replace(/\s+/g, '');
@@ -109,5 +109,8 @@ export const generateBackupCodes = (count = 6): string[] => {
   return codes;
 };
 
+export const normalizeBackupCode = (code: string): string =>
+  code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
 export const hashBackupCode = (code: string): string =>
-  crypto.createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+  crypto.createHash('sha256').update(normalizeBackupCode(code)).digest('hex');
